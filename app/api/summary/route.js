@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { GoogleGenAI } from "@google/genai";
+import Groq from "groq-sdk";
 
-const apiKey = process.env.GEMINI_API_KEY;
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+const apiKey = process.env.GROQ_API_KEY;
+const ai = apiKey ? new Groq({ apiKey }) : null;
 
 export async function POST(req) {
   try {
@@ -30,12 +30,12 @@ export async function POST(req) {
         const transcript = messages.map(m => `${m.role.toUpperCase()}: ${m.content}`).join("\n");
         const prompt = `You are an AI therapist. Summarize the following therapy session transcript in 2-3 sentences. Then, provide 2-3 actionable coping steps for the user based on their concerns.\n\nTranscript:\n${transcript}\n\nFormat your response EXACTLY like this:\nSummary: [your summary]\nCoping Steps: [your steps]`;
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.0-flash",
-            contents: prompt
+        const response = await ai.chat.completions.create({
+            model: "llama-3.1-8b-instant",
+            messages: [{ role: "user", content: prompt }]
         });
         
-        const text = response.text;
+        const text = response.choices[0].message.content;
         const summaryMatch = text.match(/Summary:\s*(.*?)(?=Coping Steps:|$)/is);
         const copingMatch = text.match(/Coping Steps:\s*(.*)/is);
 

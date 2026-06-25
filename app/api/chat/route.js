@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { detectCrisis, EMERGENCY_MESSAGE } from "@/utils/safetyDetector";
-import { GoogleGenAI } from "@google/genai";
+import Groq from "groq-sdk";
 
-const apiKey = process.env.GEMINI_API_KEY;
+const apiKey = process.env.GROQ_API_KEY;
 // Conditionally initialize the client to prevent crashing if no key is present during build/dev
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+const ai = apiKey ? new Groq({ apiKey }) : null;
 
 export async function POST(req) {
   try {
@@ -58,29 +58,28 @@ export async function POST(req) {
           take: 100,
         });
 
-        // Format history for Gemini
-        // Gemini expects structure: { role: 'user' | 'model', parts: [{ text: '' }] }
+        // Format history for Groq
         const formattedHistory = history.map(msg => ({
-          role: msg.role === "therapist" ? "model" : "user",
-          parts: [{ text: msg.content }]
+          role: msg.role === "therapist" ? "assistant" : "user",
+          content: msg.content
         }));
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.0-flash",
-            contents: formattedHistory,
-            config: {
-                systemInstruction: `You are a highly empathetic, professional, and comforting AI therapist. Your task is to analyze the user's latest message, identify their core emotion, and reply with an empathetic response. The user's name is ${userName}. Greet them or refer to them naturally by this name if appropriate. Naturally include 1-2 comforting or relevant emojis in your response to feel more human and warm. Return ONLY a valid JSON object with two string keys: 'emotion' (e.g., 'Sadness', 'Anxiety', 'Joy', 'Overwhelmed', etc.) and 'response' (your actual reply). Do not give medical diagnoses.`,
-                responseMimeType: "application/json"
-            }
+        const response = await ai.chat.completions.create({
+            model: "llama-3.1-8b-instant",
+            messages: [
+                { role: "system", content: `You are a highly empathetic, professional, and comforting AI therapist. Your task is to analyze the user's latest message, identify their core emotion, and reply with an empathetic response. The user's name is ${userName}. Greet them or refer to them naturally by this name if appropriate. Naturally include 1-2 comforting or relevant emojis in your response to feel more human and warm. Return ONLY a valid JSON object with two string keys: 'emotion' (e.g., 'Sadness', 'Anxiety', 'Joy', 'Overwhelmed', etc.) and 'response' (your actual reply). Do not give medical diagnoses.` },
+                ...formattedHistory
+            ],
+            response_format: { type: "json_object" }
         });
         
         try {
-          const parsed = JSON.parse(response.text);
+          const parsed = JSON.parse(response.choices[0].message.content);
           aiMessageContent = parsed.response || "I am here for you.";
           detectedEmotion = parsed.emotion || null;
         } catch (parseError) {
           console.error("JSON Parse Error:", parseError);
-          aiMessageContent = response.text;
+          aiMessageContent = response.choices[0].message.content;
         }
       } catch (aiError) {
         console.error("AI Generation Error:", aiError);
