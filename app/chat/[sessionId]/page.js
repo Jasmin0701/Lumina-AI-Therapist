@@ -9,6 +9,7 @@ export default function ChatPage({ params }) {
   const { sessionId } = unwrappedParams;
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [sessionData, setSessionData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
   const [pastSessions, setPastSessions] = useState([]);
@@ -71,7 +72,10 @@ export default function ChatPage({ params }) {
     try {
       const res = await fetch(`/api/chat/${sessionId}`);
       const data = await res.json();
-      if (Array.isArray(data)) {
+      if (data.messages) {
+        setMessages(data.messages);
+        setSessionData(data);
+      } else if (Array.isArray(data)) {
         setMessages(data);
       }
     } catch (error) {
@@ -112,10 +116,11 @@ export default function ChatPage({ params }) {
         body: JSON.stringify({ sessionId }),
       });
       if (res.ok) {
-        router.push("/sessions");
+        await fetchMessages(); // Fetch the new summary data!
       }
     } catch (error) {
       console.error("Failed to end session", error);
+    } finally {
       setIsEnding(false);
     }
   };
@@ -189,9 +194,11 @@ export default function ChatPage({ params }) {
           </button>
         </div>
         <h2 style={{ fontSize: '1.2rem', color: 'var(--primary)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '0 10px' }}>Lumina</h2>
-        <button className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.9rem', color: 'var(--danger)', borderColor: 'var(--danger)', whiteSpace: 'nowrap' }} onClick={endSession} disabled={isEnding}>
-          {isEnding ? "Ending..." : "End"}
-        </button>
+        {!sessionData?.summary && (
+          <button className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.9rem', color: 'var(--danger)', borderColor: 'var(--danger)', whiteSpace: 'nowrap' }} onClick={endSession} disabled={isEnding}>
+            {isEnding ? "Ending..." : "End"}
+          </button>
+        )}
       </header>
 
       {/* Chat Area */}
@@ -232,6 +239,29 @@ export default function ChatPage({ params }) {
               <span className="typing-indicator">Lumina is typing...</span>
             </div>
           )}
+          {sessionData?.summary && (
+            <div className="glass" style={{
+              padding: '1.5rem',
+              borderRadius: 'var(--radius-lg)',
+              marginTop: '1rem',
+              border: '1px solid var(--primary)',
+              animation: 'fadeIn 0.5s ease-out forwards'
+            }}>
+              <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center' }}>
+                <CheckCircle2 size={20} style={{ marginRight: '8px' }} /> Session Summary
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: '1.6' }}>{sessionData.summary}</p>
+              
+              {sessionData.copingSteps && (
+                <>
+                  <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center' }}>
+                    <Sparkles size={20} style={{ marginRight: '8px' }} /> Suggested Coping Steps
+                  </h3>
+                  <div style={{ color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', lineHeight: '1.6' }}>{sessionData.copingSteps}</div>
+                </>
+              )}
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
       </main>
@@ -246,13 +276,13 @@ export default function ChatPage({ params }) {
               placeholder="Type your message..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={loading || isEnding}
+              disabled={loading || isEnding || !!sessionData?.summary}
               style={{ flex: 1, borderRadius: 'var(--radius-full)' }}
             />
             <button 
               type="submit" 
               className="btn btn-primary" 
-              disabled={!input.trim() || loading || isEnding}
+              disabled={!input.trim() || loading || isEnding || !!sessionData?.summary}
               style={{ width: '50px', height: '50px', padding: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <Send size={20} />
