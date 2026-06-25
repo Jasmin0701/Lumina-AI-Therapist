@@ -31,7 +31,7 @@ export async function POST(req) {
         const prompt = `You are an AI therapist. Summarize the following therapy session transcript in 2-3 sentences. Then, provide 2-3 actionable coping steps for the user based on their concerns.\n\nTranscript:\n${transcript}\n\nFormat your response EXACTLY like this:\nSummary: [your summary]\nCoping Steps: [your steps]`;
 
         const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
+            model: "gemini-2.0-flash",
             contents: prompt
         });
         
