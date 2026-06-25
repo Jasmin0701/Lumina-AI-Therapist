@@ -87,6 +87,9 @@ Prisma.NullTypes = NullTypes
  * Enums
  */
 exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 });
 
@@ -124,6 +127,11 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+};
+
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
@@ -142,8 +150,8 @@ const config = {
   "previewFeatures": [],
   "clientVersion": "7.8.0",
   "engineVersion": "3c6e192761c0362d496ed980de936e2f3cebcd3a",
-  "activeProvider": "sqlite",
-  "inlineSchema": "generator client {\n  provider   = \"prisma-client-js\"\n  output     = \"../prisma/generated/client\"\n  engineType = \"library\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n}\n\nmodel User {\n  id        String    @id @default(cuid())\n  email     String?   @unique\n  password  String?\n  name      String?\n  createdAt DateTime  @default(now())\n  sessions  Session[]\n}\n\nmodel Session {\n  id          String   @id @default(cuid())\n  userId      String?\n  isAnonymous Boolean  @default(false)\n  summary     String?\n  copingSteps String?\n  userName    String?\n  createdAt   DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n\n  user     User?     @relation(fields: [userId], references: [id])\n  messages Message[]\n}\n\nmodel Message {\n  id        String   @id @default(cuid())\n  sessionId String\n  role      String // \"user\" or \"therapist\"\n  content   String\n  emotion   String? // The detected emotion (for AI responses)\n  isFlagged Boolean  @default(false)\n  createdAt DateTime @default(now())\n\n  session Session @relation(fields: [sessionId], references: [id])\n}\n"
+  "activeProvider": "postgresql",
+  "inlineSchema": "generator client {\n  provider   = \"prisma-client-js\"\n  output     = \"../prisma/generated/client\"\n  engineType = \"library\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel User {\n  id        String    @id @default(cuid())\n  email     String?   @unique\n  password  String?\n  name      String?\n  createdAt DateTime  @default(now())\n  sessions  Session[]\n}\n\nmodel Session {\n  id          String   @id @default(cuid())\n  userId      String?\n  isAnonymous Boolean  @default(false)\n  summary     String?\n  copingSteps String?\n  userName    String?\n  createdAt   DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n\n  user     User?     @relation(fields: [userId], references: [id])\n  messages Message[]\n}\n\nmodel Message {\n  id        String   @id @default(cuid())\n  sessionId String\n  role      String // \"user\" or \"therapist\"\n  content   String\n  emotion   String? // The detected emotion (for AI responses)\n  isFlagged Boolean  @default(false)\n  createdAt DateTime @default(now())\n\n  session Session @relation(fields: [sessionId], references: [id])\n}\n"
 }
 
 config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"sessions\",\"kind\":\"object\",\"type\":\"Session\",\"relationName\":\"SessionToUser\"}],\"dbName\":null},\"Session\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"isAnonymous\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"summary\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"copingSteps\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"SessionToUser\"},{\"name\":\"messages\",\"kind\":\"object\",\"type\":\"Message\",\"relationName\":\"MessageToSession\"}],\"dbName\":null},\"Message\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"sessionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"content\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"emotion\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"isFlagged\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"session\",\"kind\":\"object\",\"type\":\"Session\",\"relationName\":\"MessageToSession\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
