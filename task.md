@@ -1,0 +1,30 @@
+# Implementation Tasks
+
+- `[x]` **1. Project Initialization & Next.js Setup**
+  - `[x]` Initialize Next.js project.
+  - `[x]` Install necessary dependencies (Prisma, NextAuth, bcrypt, icons).
+- `[x]` **2. Database Setup**
+  - `[x]` Initialize Prisma and configure SQLite.
+  - `[x]` Define schema for User, Session, and Message.
+  - `[x]` Run Prisma migration.
+- `[x]` **3. Design System & CSS**
+  - `[x]` Configure `globals.css` with a calming, premium HSL color palette and glassmorphism utilities.
+  - `[x]` Add global animations and typography.
+- `[x]` **4. Authentication Setup**
+  - `[x]` Configure NextAuth with a credentials provider.
+  - `[x]` Create login/register pages.
+  - `[x]` Implement anonymous session tracking via cookies (handled via db field instead for simplicity).
+- `[x]` **5. UI Components**
+  - `[x]` Header/Navigation component.
+  - `[x]` Chat Interface component (real-time look, typing indicators).
+  - `[x]` Session History List component.
+- `[x]` **6. AI & Chat Logic**
+  - `[x]` Implement `app/api/chat/route.js` (with a simulated AI agent/Gemini integration).
+  - `[x]` Implement safety detector utility.
+  - `[x]` Save messages to the database in real-time.
+- `[x]` **7. End-of-Session Summaries**
+  - `[x]` Add "End Session" action.
+  - `[x]` Implement `app/api/summary/route.js` to generate coping steps and summaries.
+- `[x]` **8. Polish & Final Assembly**
+  - `[x]` Connect main pages (`/`, `/chat/[id]`, `/sessions`).
+  - `[x]` Test safety triggers manually.
